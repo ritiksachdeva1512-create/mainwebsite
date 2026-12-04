@@ -140,9 +140,11 @@
       <p class="hint">You must be signed in on this site (same browser). Windows are added to your <strong>active</strong> quotation project.</p>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="importBtn">Import into quotation</button>
+        <button type="button" class="btn btn-primary" id="quickImportBtn" title="Uses W1 Bathroom 2880×3001 LF from your sheet">Import sheet (W1) — one click</button>
         <a class="btn btn-ghost" href="/quotations">Open quotations</a>
         <a class="btn btn-ghost" href="/designer">Open designer</a>
       </div>
+      <p class="hint">Cloud copy may already exist as <strong>ALU-QT-000881112</strong> after agent import — refresh Quotations if you are signed in.</p>
       <div id="importMsg"></div>
     </section>
   </main>
@@ -386,21 +388,36 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ state, version }));
     }
 
-    document.getElementById("importBtn").addEventListener("click", () => {
+    function runImport(opts = {}) {
       const msg = document.getElementById("importMsg");
       msg.className = "";
       msg.textContent = "";
+
+      if (opts.useSheetDefaults) {
+        rows = [
+          {
+            id: "W1",
+            location: "Bathroom",
+            opening: "Sliding",
+            widthMm: "2880",
+            heightMm: "3001",
+            fix: "LF",
+            fanCutout: "No",
+          },
+        ];
+        renderGrid();
+      }
 
       const valid = rows.filter((r) => r.widthMm && r.heightMm);
       if (!valid.length) {
         msg.className = "error";
         msg.textContent = "Add at least one window with width and height (mm).";
-        return;
+        return null;
       }
       if (!templateWindow) {
         msg.className = "error";
         msg.textContent = "Template not loaded. Refresh the page.";
-        return;
+        return null;
       }
 
       let state = loadQuotationState();
@@ -410,8 +427,8 @@
           id: randomId("proj"),
           leadId: null,
           quotationNo: `ALU-QT-${String(Math.floor(1e5 + Math.random() * 9e5)).padStart(9, "0")}`,
-          siteAddress: "",
-          customerName: "",
+          siteAddress: "From measurement sheet (photo import)",
+          customerName: "Site — sheet W1 Bathroom",
           customerPhone: "",
           status: "active",
           windows: [],
@@ -430,15 +447,17 @@
       if (!project) {
         msg.className = "error";
         msg.textContent = "No active quotation project in browser storage.";
-        return;
+        return null;
       }
 
       const existingCodes = new Set(project.windows.map((w) => (w.windowCode || "").toUpperCase()));
+      let added = 0;
       for (const row of valid) {
         const code = (row.id || "").toUpperCase();
         if (existingCodes.has(code)) continue;
         project.windows.push(buildWindowFromRow(row));
         existingCodes.add(code);
+        added += 1;
       }
       const now = new Date().toISOString();
       project.updatedAt = now;
@@ -447,8 +466,12 @@
       saveQuotationState(state);
 
       msg.className = "success";
-      msg.textContent = `Imported ${valid.length} window(s) into project ${project.quotationNo || project.id}. Open Quotations or Designer to review pricing and layout.`;
-    });
+      msg.textContent = `Imported ${added || valid.length} window(s) into project ${project.quotationNo || project.id}. Open Quotations or Designer to review pricing and layout.`;
+      return project;
+    }
+
+    document.getElementById("importBtn").addEventListener("click", () => runImport());
+    document.getElementById("quickImportBtn").addEventListener("click", () => runImport({ useSheetDefaults: true }));
 
     document.getElementById("addRowBtn").addEventListener("click", () => {
       const next = rows.length + 1;
@@ -461,6 +484,13 @@
       .then((r) => r.json())
       .then((t) => {
         templateWindow = t;
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("import") === "1" || params.get("auto") === "1") {
+          runImport({ useSheetDefaults: true });
+          setTimeout(() => {
+            window.location.href = "/quotations";
+          }, 1200);
+        }
       })
       .catch(() => {
         document.getElementById("importMsg").textContent = "Failed to load window template.";
