@@ -1,20 +1,20 @@
 {
-  "label": "2 Track Sliding Window",
+  "label": "2 Track Sliding Door",
   "panels": 2,
   "tracks": 2,
   "hasMesh": false,
-  "widthMm": 1200,
-  "heightMm": 1500,
+  "widthMm": 2880,
+  "heightMm": 3001,
   "quantity": 1,
   "colourId": "eva-white",
   "colourHex": "#FFFFFF",
   "colourName": "WHITE",
-  "glassName": "—",
+  "glassName": "10 MM TOUGHENED",
   "hasExhaust": false,
   "hasFixPanel": false,
   "meshFromTop": false,
-  "frameDepthMm": 72,
-  "frameWidthMm": 60,
+  "frameDepthMm": 60,
+  "frameWidthMm": 50,
   "designVariant": {
     "id": "design_5cfd751ef656b6fe462fa4aeea137bc3",
     "name": "2 Track Sliding Door",
@@ -28,17 +28,17 @@
     "defaultTracks": 2,
     "supportsExhaust": true
   },
-  "glassVariantId": null,
+  "glassVariantId": "grl_10mm_toughened",
   "hasAcProvision": false,
   "meshHeightMode": "half",
   "meshPanelIndex": 0,
-  "profileBrandId": "brand_prominance",
+  "profileBrandId": "brand_aluminous",
   "windowLocation": "",
   "frameSideAddons": [],
-  "profileMaterial": "upvc",
-  "profileSeriesId": "prom_sliding_2t",
+  "profileMaterial": "aluminium",
+  "profileSeriesId": "aluminous_sliding",
   "fanlightHeightMm": 305,
-  "glassCostPerSqFt": 0,
+  "glassCostPerSqFt": 155,
   "panelAnnotations": {
     "panel-0": {
       "panelId": "panel-0",
@@ -65,5 +65,17 @@
   "thumbnailDataUrl": null,
   "defaultHandleType": "standard",
   "defaultHandleHardwareId": "hw_sld_popup",
-  "defaultRollerHardwareId": "rl_double_groove"
+  "defaultRollerHardwareId": "rl_double_groove",
+  "panelInterlockTypes": ["hurricane", "slim"],
+  "pricingConfig": {
+    "gstPct": 18,
+    "extraCost": 0,
+    "lineRates": {},
+    "profitPct": 12,
+    "discountPct": 0,
+    "profileWastagePct": 5,
+    "aluminiumCostPerKg": 540,
+    "fabricationPerSqFt": 35,
+    "installationPerSqFt": 35
+  }
 }

@@ -3,105 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Import windows from photo · Aluminous</title>
+  <title>Aluminous measurement sheet · Photo quote</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="/photo-quote-bridge.js" defer></script>
   <style>
-    :root {
-      --blue: #1158a4;
-      --blue-dark: #0d4683;
-      --bg: #f4f6f9;
-      --border: #e2e8f0;
-    }
+    :root { --blue: #1158a4; --blue-dark: #0d4683; --bg: #eef1f5; --border: #1e293b; }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
-      background: var(--bg);
-      color: #0f172a;
-      line-height: 1.45;
-    }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: #0f172a; line-height: 1.4; }
     header {
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-      padding: 1rem 1.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.75rem;
+      background: #fff; border-bottom: 1px solid #cbd5e1; padding: 0.85rem 1rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
     }
-    header h1 { font-size: 1.1rem; margin: 0; font-weight: 600; }
-    header p { margin: 0.15rem 0 0; font-size: 0.85rem; color: #64748b; }
-    .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 0.55rem 1rem;
-      font-size: 0.9rem;
-      font-weight: 500;
-      cursor: pointer;
+    header h1 { margin: 0; font-size: 1.05rem; }
+    header p { margin: 0.2rem 0 0; font-size: 0.82rem; color: #64748b; }
+  .btn {
+      border: none; border-radius: 8px; padding: 0.55rem 1rem; font-size: 0.88rem; font-weight: 600; cursor: pointer;
     }
     .btn-primary { background: var(--blue); color: #fff; }
     .btn-primary:hover { background: var(--blue-dark); }
-    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-ghost { background: #fff; border: 1px solid var(--border); color: #334155; }
-    main { max-width: 1100px; margin: 0 auto; padding: 1.25rem; }
-    .card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem;
-      margin-bottom: 1rem;
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-ghost { background: #fff; border: 1px solid #cbd5e1; color: #334155; text-decoration: none; display: inline-flex; align-items: center; }
+    main { max-width: 1180px; margin: 0 auto; padding: 1rem; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
+    .card h2 { margin: 0 0 0.65rem; font-size: 0.95rem; }
+    .legend { font-size: 0.8rem; color: #475569; margin-bottom: 0.75rem; }
+    .legend strong { color: #0f172a; }
+    .upload-zone {
+      border: 2px dashed #94a3b8; border-radius: 10px; padding: 1.25rem; text-align: center; cursor: pointer;
     }
-    .card h2 { margin: 0 0 0.75rem; font-size: 1rem; }
-  .upload-zone {
-      border: 2px dashed #cbd5e1;
-      border-radius: 12px;
-      padding: 2rem 1rem;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.15s;
-    }
-    .upload-zone:hover, .upload-zone.dragover { border-color: var(--blue); background: #f8fafc; }
     .upload-zone input { display: none; }
-    .preview { max-width: 100%; max-height: 280px; border-radius: 8px; margin-top: 1rem; }
-    .status { font-size: 0.85rem; color: #64748b; margin-top: 0.75rem; min-height: 1.2rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    th, td { border: 1px solid var(--border); padding: 0.4rem 0.35rem; text-align: left; }
-    th { background: #f8fafc; font-weight: 600; }
-    td input, td select {
-      width: 100%;
-      border: 1px solid transparent;
-      border-radius: 4px;
-      padding: 0.25rem;
-      font: inherit;
-      background: transparent;
+    .preview { max-width: 100%; max-height: 220px; margin-top: 0.75rem; border-radius: 8px; }
+    .status { font-size: 0.82rem; color: #64748b; margin-top: 0.5rem; min-height: 1.1rem; }
+    .sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    @media (max-width: 720px) { .sheet-grid { grid-template-columns: 1fr; } }
+    .window-sheet {
+      border: 2px solid var(--border); border-radius: 4px; overflow: hidden; background: #fff;
     }
-    td input:focus, td select:focus {
-      outline: 2px solid rgba(17, 88, 164, 0.25);
-      border-color: var(--blue);
-      background: #fff;
+    .window-sheet h3 {
+      margin: 0; padding: 0.35rem 0.5rem; font-size: 0.8rem; border-bottom: 2px solid var(--border);
+      background: #f8fafc; text-align: center;
     }
-    .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
-    .hint { font-size: 0.8rem; color: #64748b; margin-top: 0.5rem; }
+    .window-sheet table { width: 100%; border-collapse: collapse; font-size: 0.72rem; }
+    .window-sheet th, .window-sheet td {
+      border: 1px solid var(--border); padding: 0.25rem 0.35rem; vertical-align: middle;
+    }
+    .window-sheet th { width: 38%; font-weight: 600; background: #fafafa; text-align: left; }
+    .window-sheet input, .window-sheet select {
+      width: 100%; border: none; font: inherit; padding: 0.15rem; background: transparent;
+    }
+    .window-sheet input:focus, .window-sheet select:focus { outline: 2px solid rgba(17,88,164,.2); background: #fff; }
+    .opening-cell { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; font-size: 0.68rem; }
+    .opening-cell label { display: flex; gap: 0.2rem; align-items: center; white-space: nowrap; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+    .hint { font-size: 0.78rem; color: #64748b; margin-top: 0.4rem; }
     .error { color: #b91c1c; font-size: 0.85rem; margin-top: 0.5rem; }
-    .success { color: #047857; font-size: 0.9rem; margin-top: 0.5rem; }
+    .success { color: #047857; font-size: 0.88rem; margin-top: 0.5rem; }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>Photo → Quotation windows</h1>
-      <p>Upload your site measurement sheet (W1–W10). Review, then push into Aluminous Quotations.</p>
+      <h1>Make quotation from photo</h1>
+      <p>Same W1–W10 sheet layout as your site measurement form</p>
     </div>
-    <a class="btn btn-ghost" href="/dashboard">← Back to app</a>
+    <div class="actions" style="margin:0">
+      <a class="btn btn-ghost" href="/dashboard">← ERP</a>
+      <a class="btn btn-ghost" href="/quotations">Quotations</a>
+    </div>
   </header>
   <main>
     <section class="card">
-      <h2>1. Upload measurement photo</h2>
+      <h2>1. Upload sheet photo (optional)</h2>
       <label class="upload-zone" id="drop">
         <input type="file" id="file" accept="image/*" capture="environment" />
-        <strong>Tap to choose or drop image here</strong>
-        <div class="hint">Handwritten Aluminous sheet with Location, W, H, Fix, Fan cutout</div>
+        <strong>Tap to upload handwritten sheet</strong>
+        <div class="hint">OCR fills the blocks below — you can edit anything</div>
         <img id="preview" class="preview" alt="" hidden />
       </label>
       <div class="status" id="scanStatus"></div>
@@ -111,51 +87,31 @@
     </section>
 
     <section class="card">
-      <h2>2. Review windows</h2>
-      <p class="hint">LF = left fix, RF = right fix. Edit anything OCR missed before importing.</p>
-      <div class="actions" style="margin-top:0;margin-bottom:0.75rem;">
-        <button type="button" class="btn btn-ghost" id="addRowBtn">Add row</button>
-      </div>
-      <div style="overflow-x:auto;">
-        <table id="grid">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Location</th>
-              <th>Opening</th>
-              <th>W (mm)</th>
-              <th>H (mm)</th>
-              <th>Fix</th>
-              <th>Fan</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="gridBody"></tbody>
-        </table>
-      </div>
+      <h2>2. Measurement sheet (W1–W10)</h2>
+      <p class="legend"><strong>LF</strong> = left side fix · <strong>RF</strong> = right side fix</p>
+      <div id="sheetGrid" class="sheet-grid"></div>
     </section>
 
     <section class="card">
-      <h2>3. Add to your quotation project</h2>
-      <p class="hint">You must be signed in on this site (same browser). Windows are added to your <strong>active</strong> quotation project.</p>
+      <h2>3. Create / update quotation</h2>
+      <p class="hint">Updates <strong>ALU-QT-000881112</strong> in cloud + this browser. Open each window in Designer once to refresh pricing.</p>
       <div class="actions">
-        <button type="button" class="btn btn-primary" id="importBtn">Import into quotation</button>
-        <button type="button" class="btn btn-primary" id="quickImportBtn" title="Uses W1 Bathroom 2880×3001 LF from your sheet">Import sheet (W1) — one click</button>
-        <a class="btn btn-ghost" href="/quotations">Open quotations</a>
-        <a class="btn btn-ghost" href="/designer">Open designer</a>
+        <button type="button" class="btn btn-primary" id="importBtn">Create quotation from sheet</button>
+        <a class="btn btn-ghost" href="/designer">Designer</a>
       </div>
-      <p class="hint">Cloud copy may already exist as <strong>ALU-QT-000881112</strong> after agent import — refresh Quotations if you are signed in.</p>
       <div id="importMsg"></div>
     </section>
   </main>
 
   <script>
     const STORAGE_KEY = "aluminouds-quotation";
-    const OPENINGS = ["Sliding", "Casement", "Centre Opening", "Fixed", "Top Hung", "French", "Door"];
+    const FIXED_PROJ_ID = "proj_808fed6e6be6";
+    const FIXED_QNO = "ALU-QT-000881112";
+    const SHEET_ORDER = ["W1", "W2", "W3", "W4", "W5", "W6", "W8", "W7", "W9", "W10"];
     const FIX_OPTS = ["", "LF", "RF"];
 
     let templateWindow = null;
-    let rows = [];
+    const rowsById = {};
     let imageDataUrl = null;
 
     const fileInput = document.getElementById("file");
@@ -163,58 +119,74 @@
     const preview = document.getElementById("preview");
     const scanBtn = document.getElementById("scanBtn");
     const scanStatus = document.getElementById("scanStatus");
-    const gridBody = document.getElementById("gridBody");
+    const sheetGrid = document.getElementById("sheetGrid");
 
     function randomId(prefix) {
       const hex = () => Math.floor(Math.random() * 0xffff).toString(16).padStart(4, "0");
       return `${prefix}_${hex()}${hex()}${hex()}`;
     }
 
-    function emptyRow(code = "W1") {
-      return {
-        id: code,
-        location: "",
-        opening: "Sliding",
-        widthMm: "",
-        heightMm: "",
-        fix: "",
-        fanCutout: "No",
-      };
-    }
-
-    function renderGrid() {
-      gridBody.innerHTML = "";
-      rows.forEach((row, idx) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><input data-k="id" data-i="${idx}" value="${esc(row.id)}" /></td>
-          <td><input data-k="location" data-i="${idx}" value="${esc(row.location)}" /></td>
-          <td><select data-k="opening" data-i="${idx}">${OPENINGS.map(o => `<option ${o === row.opening ? "selected" : ""}>${o}</option>`).join("")}</select></td>
-          <td><input data-k="widthMm" data-i="${idx}" inputmode="numeric" value="${esc(row.widthMm)}" /></td>
-          <td><input data-k="heightMm" data-i="${idx}" inputmode="numeric" value="${esc(row.heightMm)}" /></td>
-          <td><select data-k="fix" data-i="${idx}">${FIX_OPTS.map(f => `<option value="${f}" ${f === row.fix ? "selected" : ""}>${f || "—"}</option>`).join("")}</select></td>
-          <td><select data-k="fanCutout" data-i="${idx}"><option ${row.fanCutout === "No" ? "selected" : ""}>No</option><option ${row.fanCutout === "Yes" ? "selected" : ""}>Yes</option></select></td>
-          <td><button type="button" class="btn btn-ghost" data-del="${idx}" style="padding:0.25rem 0.5rem;">✕</button></td>
-        `;
-        gridBody.appendChild(tr);
-      });
-      gridBody.querySelectorAll("input,select").forEach((el) => {
-        el.addEventListener("change", (e) => {
-          const i = Number(e.target.dataset.i);
-          const k = e.target.dataset.k;
-          rows[i][k] = e.target.value;
-        });
-      });
-      gridBody.querySelectorAll("[data-del]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          rows.splice(Number(btn.dataset.del), 1);
-          renderGrid();
-        });
-      });
+    function emptyRow(id) {
+      return { id, location: "", opening: "Sliding", sliding: true, casement: false, widthMm: "", heightMm: "", fix: "", fanCutout: "No" };
     }
 
     function esc(s) {
       return String(s ?? "").replace(/"/g, "&quot;");
+    }
+
+    function setRow(id, patch) {
+      rowsById[id] = { ...emptyRow(id), ...rowsById[id], ...patch };
+    }
+
+    function renderSheet() {
+      sheetGrid.innerHTML = "";
+      for (const id of SHEET_ORDER) {
+        const row = rowsById[id] || emptyRow(id);
+        rowsById[id] = row;
+        const card = document.createElement("div");
+        card.className = "window-sheet";
+        card.innerHTML = `
+          <h3>${id}</h3>
+          <table>
+            <tr><th>Location</th><td><input data-id="${id}" data-k="location" value="${esc(row.location)}" /></td></tr>
+            <tr><th>Sliding / Casement</th><td class="opening-cell">
+              <label><input type="checkbox" data-id="${id}" data-k="sliding" ${row.sliding ? "checked" : ""}/> Sliding</label>
+              <label><input type="checkbox" data-id="${id}" data-k="casement" ${row.casement ? "checked" : ""}/> Casement</label>
+              <input data-id="${id}" data-k="opening" value="${esc(row.opening)}" placeholder="e.g. Centre Opening" style="min-width:5rem;flex:1"/>
+            </td></tr>
+            <tr><th>W</th><td><input data-id="${id}" data-k="widthMm" inputmode="numeric" value="${esc(row.widthMm)}" /></td></tr>
+            <tr><th>H</th><td><input data-id="${id}" data-k="heightMm" inputmode="numeric" value="${esc(row.heightMm)}" /></td></tr>
+            <tr><th>Fix</th><td><select data-id="${id}" data-k="fix">${FIX_OPTS.map((f) => `<option value="${f}" ${f === row.fix ? "selected" : ""}>${f || "—"}</option>`).join("")}</select></td></tr>
+            <tr><th>Fan cutout</th><td><select data-id="${id}" data-k="fanCutout"><option ${row.fanCutout === "No" ? "selected" : ""}>No</option><option ${row.fanCutout === "Yes" ? "selected" : ""}>Yes</option></select></td></tr>
+          </table>
+        `;
+        sheetGrid.appendChild(card);
+      }
+      sheetGrid.querySelectorAll("input,select").forEach((el) => {
+        el.addEventListener("change", (e) => {
+          const id = e.target.dataset.id;
+          const k = e.target.dataset.k;
+          if (!id || !k) return;
+          if (k === "sliding" || k === "casement") {
+            rowsById[id][k] = e.target.checked;
+            if (k === "sliding" && e.target.checked) {
+              rowsById[id].casement = false;
+              rowsById[id].opening = "Sliding";
+            }
+            if (k === "casement" && e.target.checked) {
+              rowsById[id].sliding = false;
+              rowsById[id].opening = rowsById[id].opening && rowsById[id].opening !== "Sliding" ? rowsById[id].opening : "Casement";
+            }
+            renderSheet();
+            return;
+          }
+          rowsById[id][k] = e.target.value;
+        });
+      });
+    }
+
+    function rowsForImport() {
+      return SHEET_ORDER.map((id) => rowsById[id]).filter((r) => r && r.widthMm && r.heightMm);
     }
 
     function readFile(file) {
@@ -228,91 +200,51 @@
       reader.readAsDataURL(file);
     }
 
-    fileInput.addEventListener("change", () => {
-      if (fileInput.files[0]) readFile(fileInput.files[0]);
-    });
-
-    drop.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      drop.classList.add("dragover");
-    });
-    drop.addEventListener("dragleave", () => drop.classList.remove("dragover"));
+    fileInput.addEventListener("change", () => { if (fileInput.files[0]) readFile(fileInput.files[0]); });
+    drop.addEventListener("dragover", (e) => { e.preventDefault(); });
     drop.addEventListener("drop", (e) => {
       e.preventDefault();
-      drop.classList.remove("dragover");
       if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
     });
 
     function parseOcrText(text) {
       const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       const joined = text.replace(/\s+/g, " ");
-      const found = [];
-
       for (let n = 1; n <= 10; n++) {
         const code = `W${n}`;
-        const block = [];
         const codeRe = new RegExp(`\\b${code}\\b`, "i");
-        for (const line of lines) {
-          if (codeRe.test(line) || line.toUpperCase().includes(code)) block.push(line);
-        }
-        const blob = block.join(" ") || joined;
+        const blob = lines.filter((l) => codeRe.test(l) || l.toUpperCase().includes(code)).join(" ") || joined;
         if (!codeRe.test(blob) && !blob.toLowerCase().includes(`w${n}`)) continue;
-
         const dims = blob.match(/(\d{3,4})\s*[x×]\s*(\d{3,4})/i) || blob.match(/\b(\d{4})\b.*\b(\d{4})\b/);
         const locMatch = blob.match(/(?:bathroom|kitchen|bed(?:room)?|hall|living|toilet|balcony|dining|study|office)/i);
-        const opening = /centre\s*open|center\s*open/i.test(blob)
-          ? "Centre Opening"
-          : /casement/i.test(blob)
-            ? "Casement"
-            : /slid/i.test(blob) || blob.includes("✓")
-              ? "Sliding"
-              : "Sliding";
+        const centre = /centre\s*open|center\s*open/i.test(blob);
+        const slid = /slid/i.test(blob) || blob.includes("✓");
         const fix = /\bLF\b/i.test(blob) ? "LF" : /\bRF\b/i.test(blob) ? "RF" : "";
-        const fan = /fan\s*cut|exhaust/i.test(blob) && /\bno\b/i.test(blob) ? "No" : /fan\s*cut|exhaust/i.test(blob) && /\byes\b/i.test(blob) ? "Yes" : "No";
-
-        if (!dims && !locMatch) continue;
-
-        found.push({
-          id: code,
-          location: locMatch ? titleCase(locMatch[0]) : "",
-          opening,
+        const fan = /fan/i.test(blob) && /\byes\b/i.test(blob) ? "Yes" : "No";
+        setRow(code, {
+          location: locMatch ? locMatch[0].charAt(0).toUpperCase() + locMatch[0].slice(1).toLowerCase() : rowsById[code]?.location || "",
+          opening: centre ? "Centre Opening" : slid ? "Sliding" : "Sliding",
+          sliding: !centre && slid,
+          casement: centre,
           widthMm: dims ? dims[1] : "",
           heightMm: dims ? dims[2] : "",
           fix,
           fanCutout: fan,
         });
       }
-
-      return found;
-    }
-
-    function titleCase(s) {
-      return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+      renderSheet();
     }
 
     scanBtn.addEventListener("click", async () => {
       if (!imageDataUrl) return;
       scanBtn.disabled = true;
-      scanStatus.textContent = "Reading handwriting… this can take 30–60 seconds.";
+      scanStatus.textContent = "Reading sheet…";
       try {
-        const { data } = await Tesseract.recognize(imageDataUrl, "eng", {
-          logger: (m) => {
-            if (m.status === "recognizing text") {
-              scanStatus.textContent = `OCR ${Math.round((m.progress || 0) * 100)}%…`;
-            }
-          },
-        });
-        const parsed = parseOcrText(data.text || "");
-        if (parsed.length) {
-          rows = parsed;
-          renderGrid();
-          scanStatus.textContent = `Found ${parsed.length} window row(s). Please verify before import.`;
-        } else {
-          scanStatus.textContent = "Could not auto-read rows. Fill the table manually using your photo.";
-        }
-      } catch (err) {
-        scanStatus.textContent = "OCR failed. Fill the table manually.";
-        console.error(err);
+        const { data } = await Tesseract.recognize(imageDataUrl, "eng");
+        parseOcrText(data.text || "");
+        scanStatus.textContent = "Done — review each W block, then create quotation.";
+      } catch {
+        scanStatus.textContent = "OCR failed — fill sheet manually.";
       } finally {
         scanBtn.disabled = false;
       }
@@ -320,55 +252,77 @@
 
     function mapOpening(opening) {
       const o = (opening || "").toLowerCase();
-      if (o.includes("centre") || o.includes("center")) return "CASEMENT";
-      if (o.includes("case")) return "CASEMENT";
+      if (o.includes("centre") || o.includes("center") || o.includes("case")) return "CASEMENT";
       if (o.includes("fix")) return "FIXED";
-      if (o.includes("french")) return "FRENCH";
-      if (o.includes("top")) return "TOP_HUNG";
-      if (o.includes("door")) return "DOOR";
       return "SLIDING";
     }
 
     function buildWindowFromRow(row) {
       const win = structuredClone(templateWindow);
-      const opening = mapOpening(row.opening);
-      const width = Number(row.widthMm) || templateWindow.widthMm;
-      const height = Number(row.heightMm) || templateWindow.heightMm;
+      const cat = mapOpening(row.opening);
+      const width = Number(row.widthMm);
+      const height = Number(row.heightMm);
 
       win.id = randomId("win");
-      win.windowCode = (row.id || "W1").toUpperCase();
+      win.windowCode = row.id.toUpperCase();
       win.windowLocation = row.location || "";
       win.widthMm = width;
       win.heightMm = height;
       win.hasExhaust = row.fanCutout === "Yes";
       win.quantity = 1;
+      win.hasMesh = false;
       win.savedAt = new Date().toISOString();
 
-      if (opening === "CASEMENT") {
+      if (cat === "CASEMENT") {
+        win.label = "Casement Window";
+        win.panels = 1;
+        win.tracks = 1;
         win.designVariant = {
-          ...win.designVariant,
+          id: "design_f5643a5744c3b52dd88bc271d3432f65",
           name: "Casement Window",
           category: "CASEMENT",
           openingType: "CASEMENT",
           defaultPanels: 1,
           defaultTracks: 0,
+          supportsFix: true,
+          supportsMesh: false,
+          isActive: true,
         };
-        win.panels = 1;
-        win.tracks = 1;
-        win.label = "Casement Window";
+        win.profileSeriesId = "aluminous_casement_50";
+        win.defaultHandleHardwareId = "hw_espag_nokey";
+        win.panelAnnotations = {
+          "panel-0": {
+            panelId: "panel-0",
+            sashType: "casement",
+            sashLabel: "S1",
+            handleType: "standard",
+            glassNumber: 1,
+            handleHardwareId: "hw_espag_nokey",
+            openingDirection: "outward",
+          },
+        };
       }
 
       if (row.fix === "LF" || row.fix === "RF") {
         win.hasFixPanel = true;
-        win.frameSideAddons = [
-          {
-            side: row.fix === "LF" ? "left" : "right",
-            presetId: "fix_f1",
-            presetName: "Fix F1",
-          },
-        ];
+        win.frameSideAddons = [{
+          id: randomId("fsa"),
+          side: row.fix === "LF" ? "left" : "right",
+          widthMm: Math.round(width * 0.25),
+          heightMm: height,
+          presetId: "fix_f1",
+          addonType: "fix",
+          spanAlign: "start",
+          presetName: "Fix F1",
+          stackIndex: 0,
+          fixCasementSeriesId: "aluminous_casement_50",
+        }];
+      } else {
+        win.hasFixPanel = false;
+        win.frameSideAddons = [];
       }
 
+      delete win.pricing;
       return win;
     }
 
@@ -384,139 +338,73 @@
     }
 
     function saveQuotationState(state) {
-      const version = 0;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ state, version }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ state, version: 0 }));
     }
 
-    function runImport(opts = {}) {
-      const msg = document.getElementById("importMsg");
-      msg.className = "";
-      msg.textContent = "";
-
-      if (opts.useSheetDefaults) {
-        rows = [
-          {
-            id: "W1",
-            location: "Bathroom",
-            opening: "Sliding",
-            widthMm: "2880",
-            heightMm: "3001",
-            fix: "LF",
-            fanCutout: "No",
-          },
-        ];
-        renderGrid();
-      }
-
-      const valid = rows.filter((r) => r.widthMm && r.heightMm);
-      if (!valid.length) {
-        msg.className = "error";
-        msg.textContent = "Add at least one window with width and height (mm).";
-        return null;
-      }
-      if (!templateWindow) {
-        msg.className = "error";
-        msg.textContent = "Template not loaded. Refresh the page.";
-        return null;
-      }
-
-      let state = loadQuotationState();
-      if (!state || !state.projects?.length) {
-        const now = new Date().toISOString();
-        const proj = {
-          id: randomId("proj"),
+    function ensureFixedProject(state) {
+      const now = new Date().toISOString();
+      let project = state.projects?.find((p) => p.id === FIXED_PROJ_ID);
+      if (!project) {
+        project = {
+          id: FIXED_PROJ_ID,
           leadId: null,
-          quotationNo: `ALU-QT-${String(Math.floor(1e5 + Math.random() * 9e5)).padStart(9, "0")}`,
-          siteAddress: "From measurement sheet (photo import)",
-          customerName: "Site — sheet W1 Bathroom",
+          quotationNo: FIXED_QNO,
+          siteAddress: "Measurement sheet import",
+          customerName: "",
           customerPhone: "",
           status: "active",
           windows: [],
           createdAt: now,
           updatedAt: now,
         };
-        state = {
-          projects: [proj],
-          activeProjectId: proj.id,
-          editingWindowId: null,
-        };
+        state.projects = state.projects || [];
+        state.projects.push(project);
       }
-
-      const projId = state.activeProjectId || state.projects[0]?.id;
-      const project = state.projects.find((p) => p.id === projId);
-      if (!project) {
-        msg.className = "error";
-        msg.textContent = "No active quotation project in browser storage.";
-        return null;
-      }
-
-      const existingCodes = new Set(project.windows.map((w) => (w.windowCode || "").toUpperCase()));
-      let added = 0;
-      for (const row of valid) {
-        const code = (row.id || "").toUpperCase();
-        if (existingCodes.has(code)) continue;
-        project.windows.push(buildWindowFromRow(row));
-        existingCodes.add(code);
-        added += 1;
-      }
-      const now = new Date().toISOString();
-      project.updatedAt = now;
-      project.editedAt = now;
-      state.activeProjectId = project.id;
-      saveQuotationState(state);
-
-      msg.className = "success";
-      msg.textContent = `Imported ${added || valid.length} window(s) into project ${project.quotationNo || project.id}. Open Quotations or Designer to review pricing and layout.`;
+      project.quotationNo = FIXED_QNO;
+      state.activeProjectId = FIXED_PROJ_ID;
       return project;
     }
 
-    document.getElementById("importBtn").addEventListener("click", () => runImport());
-    document.getElementById("quickImportBtn").addEventListener("click", () => runImport({ useSheetDefaults: true }));
-
-    document.getElementById("addRowBtn").addEventListener("click", () => {
-      const next = rows.length + 1;
-      rows.push(emptyRow(`W${next}`));
-      renderGrid();
+    document.getElementById("importBtn").addEventListener("click", () => {
+      const msg = document.getElementById("importMsg");
+      msg.className = "";
+      msg.textContent = "";
+      const valid = rowsForImport();
+      if (!valid.length) {
+        msg.className = "error";
+        msg.textContent = "Fill at least one W block with width and height (mm).";
+        return;
+      }
+      if (!templateWindow) {
+        msg.className = "error";
+        msg.textContent = "Template loading… refresh and try again.";
+        return;
+      }
+      let state = loadQuotationState() || { projects: [], activeProjectId: null, editingWindowId: null };
+      const project = ensureFixedProject(state);
+      project.windows = valid.map((r) => buildWindowFromRow(r));
+      const now = new Date().toISOString();
+      project.updatedAt = now;
+      project.editedAt = now;
+      state.activeProjectId = FIXED_PROJ_ID;
+      saveQuotationState(state);
+      msg.className = "success";
+      msg.textContent = `Saved ${valid.length} window(s) to ${FIXED_QNO}. Cloud syncs on refresh — open W1 in Designer for pricing.`;
     });
 
     const importBase = window.location.pathname.replace(/\/?$/, "") || "";
     fetch(`${importBase}/window-template.json`)
       .then((r) => r.json())
-      .then((t) => {
-        templateWindow = t;
-        const params = new URLSearchParams(window.location.search);
-        if (params.get("import") === "1" || params.get("auto") === "1") {
-          runImport({ useSheetDefaults: true });
-          setTimeout(() => {
-            window.location.href = "/quotations";
-          }, 1200);
-        }
-      })
-      .catch(() => {
-        document.getElementById("importMsg").textContent = "Failed to load window template.";
-      });
+      .then((t) => { templateWindow = t; })
+      .catch(() => { document.getElementById("importMsg").textContent = "Template failed to load."; });
 
-    rows = [
-      {
-        id: "W1",
-        location: "Bathroom",
-        opening: "Sliding",
-        widthMm: "2880",
-        heightMm: "3001",
-        fix: "LF",
-        fanCutout: "No",
-      },
-      {
-        id: "W3",
-        location: "",
-        opening: "Centre Opening",
-        widthMm: "",
-        heightMm: "",
-        fix: "",
-        fanCutout: "No",
-      },
-    ];
-    renderGrid();
+    setRow("W1", { location: "Bathroom", opening: "Sliding", sliding: true, casement: false, widthMm: "2880", heightMm: "3001", fix: "LF", fanCutout: "No" });
+    setRow("W3", { opening: "Centre Opening", sliding: false, casement: true, fanCutout: "No" });
+    renderSheet();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/photo-quote-sw.js", { scope: "/" }).catch(() => {});
+    }
   </script>
 </body>
 </html>
